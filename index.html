@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кредит и инфляция — честная объяснялка</title>
+<meta name="description" content="Наглядно: как срок кредита и инфляция влияют на реальную стоимость долга. Аннуитет, реальная ставка, дисконтирование платежей.">
+<style>
+  :root{
+    --red:#ef3124;
+    --red-soft:#fdecea;
+    --ink:#1a1a1a;
+    --muted:#6b6b6b;
+    --line:#e6e6e6;
+    --bg:#f6f6f7;
+    --green:#1f9d55;
+    --gold:#caa14a;
+    --blue:#2b59c3;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.45;
+  }
+  header{background:var(--ink);color:#fff;padding:22px 20px}
+  header .wrap{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:14px}
+  .logo{
+    width:40px;height:40px;border-radius:9px;background:var(--red);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:#fff;
+  }
+  header h1{font-size:20px;margin:0;font-weight:700}
+  header p{margin:2px 0 0;color:#bdbdbd;font-size:13px}
+  main{max-width:1000px;margin:0 auto;padding:20px}
+  .tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}
+  .tab{
+    border:1px solid var(--line);background:#fff;padding:10px 16px;border-radius:999px;
+    cursor:pointer;font-size:14px;font-weight:600;color:var(--muted);user-select:none;
+  }
+  .tab.active{background:var(--red);color:#fff;border-color:var(--red)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
+  .panel{display:none}
+  .panel.active{display:block}
+  h2{font-size:18px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+  .field input[type=number]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+  .field .rangewrap{display:flex;align-items:center;gap:10px}
+  .field input[type=range]{flex:1;accent-color:var(--red)}
+  .field .rangeval{font-weight:700;min-width:64px;text-align:right}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 18px}
+  .preset{border:1px solid var(--line);background:#fff;padding:7px 13px;border-radius:999px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink)}
+  .preset:hover{border-color:var(--red);color:var(--red)}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:620px){.compare{grid-template-columns:1fr}}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:6px}
+  .bigbox{border-radius:14px;padding:18px;text-align:left}
+  .bigbox.bad{background:var(--red-soft);border:1px solid #f6c9c4}
+  .bigbox.good{background:#eaf6ef;border:1px solid #c3e6d1}
+  .bigbox.blue{background:#eef4ff;border:1px solid #c9dcff}
+  .bigbox.gold{background:#fff7e6;border:1px solid #ffe3a3}
+  .bigbox .lbl{font-size:13px;color:var(--muted);font-weight:600}
+  .bigbox .num{font-size:26px;font-weight:800;margin:6px 0 2px}
+  .bigbox.bad .num{color:var(--red)}
+  .bigbox.good .num{color:var(--green)}
+  .bigbox.blue .num{color:var(--blue)}
+  .bigbox.gold .num{color:#b8860b}
+  .bigbox .hint{font-size:12px;color:var(--muted)}
+  .verdict{margin-top:16px;padding:14px 16px;border-radius:12px;background:#fff7e6;border:1px solid #ffe3a3;font-size:14px}
+  .verdict b{color:var(--red)}
+  .verdict.g{background:#eaf6ef;border-color:#c3e6d1}
+  .verdict.g b{color:var(--green)}
+  canvas{width:100%;max-width:100%;height:auto;display:block;margin-top:6px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13px}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+  th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-weight:600;font-size:12px}
+  tr.best td{background:#eaf6ef;font-weight:600}
+  .disclaimer{font-size:12px;color:var(--muted);margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}
+  .pill{display:inline-block;background:var(--red-soft);color:var(--red);font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:10px}
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .opt{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}
+  .opt-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .opt-h b{font-size:16px}
+  .opt-num{width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+  .opt-tag{font-size:11px;color:var(--muted);width:100%}
+  .opt ul{margin:0;padding-left:18px;font-size:13.5px}
+  .opt li{margin-bottom:6px}
+  .opt-best{margin-top:10px;font-size:12.5px;color:var(--green);font-weight:600;background:#eaf6ef;border-radius:8px;padding:8px 10px}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:560px){.split{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo">A</div>
+    <div>
+      <h1>Кредит и инфляция</h1>
+      <p>Честно считаем: обесценивает ли инфляция долг — и когда длинный срок реально выгоден</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="tabs">
+    <div class="tab active" data-tab="t1">1 · Главный расчёт</div>
+    <div class="tab" data-tab="t2">2 · Срок: 5 vs 20 лет</div>
+    <div class="tab" data-tab="t3">3 · Реальная ставка</div>
+    <div class="tab" data-tab="t4">4 · Платёж тает</div>
+    <div class="tab" data-tab="t5">5 · Досрочно гасить?</div>
+    <div class="tab" data-tab="t6">6 · Продукты Альфы</div>
+  </div>
+
+  <!-- ПАНЕЛЬ 1 -->
+  <section class="panel active card" id="t1">
+    <span class="pill">Главный тезис</span>
+    <h2>«Инфляция съедает долг» — правда, но с оговоркой</h2>
+    <p class="sub">Платёж по кредиту зафиксирован в рублях. Зарплаты и цены растут — а платёж нет. Значит с годами он «весит» всё меньше. Проверим на цифрах, насколько это реально помогает.</p>
+
+    <div class="presets">
+      <span class="preset" data-p="lg">Льготная ипотека 6%</span>
+      <span class="preset" data-p="mk">Рыночная ипотека 18%</span>
+      <span class="preset" data-p="nal">Кредит наличными 25%</span>
+      <span class="preset" data-p="avto">Автокредит 15%</span>
+    </div>
+
+    <div class="controls">
+      <div class="field">
+        <label>Сумма кредита, ₽</label>
+        <input type="number" id="sum" value="5000000" min="0" step="100000">
+      </div>
+      <div class="field">
+        <label>Ставка, % годовых</label>
+        <div class="rangewrap"><input type="range" id="rate" min="1" max="35" step="0.5" value="18"><span class="rangeval" id="rateV">18%</span></div>
+      </div>
+      <div class="field">
+        <label>Срок, лет</label>
+        <div class="rangewrap"><input type="range" id="term" min="1" max="30" step="1" value="20"><span class="rangeval" id="termV">20</span></div>
+      </div>
+      <div class="field">
+        <label>Инфляция, % в год</label>
+        <div class="rangewrap"><input type="range" id="infl" min="0" max="20" step="0.1" value="5.3"><span class="rangeval" id="inflV">5.3%</span></div>
+      </div>
+      <div class="field">
+        <label>Рост дохода, % в год</label>
+        <div class="rangewrap"><input type="range" id="grow" min="0" max="20" step="0.5" value="7"><span class="rangeval" id="growV">7%</span></div>
+      </div>
+      <div class="field">
+        <label>Ваш доход сейчас, ₽/мес</label>
+        <input type="number" id="inc" value="120000" min="0" step="5000">
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="bigbox blue">
+        <div class="lbl">Ежемесячный платёж</div>
+        <div class="num" id="pay">—</div>
+        <div class="hint" id="payShare">— % дохода сейчас</div>
+      </div>
+      <div class="bigbox bad">
+        <div class="lbl">Переплата процентами, номинал</div>
+        <div class="num" id="overNom">—</div>
+        <div class="hint" id="totNom">всего выплатите —</div>
+      </div>
+      <div class="bigbox good">
+        <div class="lbl">Та же переплата в сегодняшних деньгах</div>
+        <div class="num" id="overReal">—</div>
+        <div class="hint" id="realShare">инфляция «списала» —</div>
+      </div>
+    </div>
+
+    <div class="verdict" id="v1">—</div>
+
+    <div class="split" style="margin-top:16px">
+      <div class="bigbox gold">
+        <div class="lbl">Платёж — доля дохода в 1-й год</div>
+        <div class="num" id="share0" style="font-size:22px">—</div>
+        <div class="hint">пока доход маленький — тяжело</div>
+      </div>
+      <div class="bigbox good">
+        <div class="lbl">Платёж — доля дохода в последний год</div>
+        <div class="num" id="shareN" style="font-size:22px">—</div>
+        <div class="hint">доход вырос, платёж прежний</div>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      Аннуитетный платёж; «сегодняшние деньги» = каждый будущий платёж дисконтирован по инфляции. Доля дохода считается при ежегодной индексации дохода на заданный %.
+      Материал <b>образовательный, не реклама кредита и не индивидуальная рекомендация</b>. Ставки и условия — иллюстративные, сверяйтесь с витриной банка.
+    </div>
+  </section>
+
+  <!-- ПАНЕЛЬ 2 -->
+  <section class="panel card" id="t2">
+    <span class="pill">Сравнение</span>
+    <h2>Один кредит, разный срок: что выигрываешь и что теряешь</h2>
+    <p class="sub">Берём одну сумму и ставку. Чем длиннее срок — тем меньше платёж и тем сильнее инфляция обесценивает выплаты. Но суммарная переплата в рублях растёт. Смотрим оба эффекта сразу.</p>
+
+    <div class="controls">
+      <div class="field">
+        <label>Сумма кредита, ₽</label>
+        <input type="number" id="sum2" value="5000000" min="0" step="100000">
+      </div>
+      <div class="field">
+        <label>Ставка, % годовых</label>
+        <input type="number" id="rate2" value="18" min="1" step="0.5">
+      </div>
+      <div class="field">
+        <label>Инфляция, % в год</label>
+        <input type="number" id="infl2" value="5.3" min="0" step="0.1">
+      </div>
+    </div>
+
+    <table id="tbl2"></table>
+
+    <canvas id="chart2" width="920" height="380"></canvas>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--red)"></i>Переплата в номинале (рубли)</span>
+      <span><i class="dot" style="background:var(--green)"></i>Та же переплата в сегодняшних деньгах</span>
+    </div>
+
+    <div class="verdict" id="v2">—</div>
+
+    <div class="disclaimer">
+      «Сегодняшние деньги» — сумма всех платежей, дисконтированных по инфляции. Разрыв между красной и зелёной линиями — это и есть «подарок инфляции»: чем длиннее срок, тем он больше. Но красная линия (реальные рубли из кармана) всё равно растёт — длинный срок дороже в абсолюте.
+    </div>
+  </section>
+
+  <!-- ПАНЕЛЬ 3 -->
+  <section class="panel card" id="t3">
+    <span class="pill">Проверка на честность</span>
+    <h2>Реальная ставка: обгоняет ли кредит инфляцию</h2>
+    <p class="sub">«Инфляция съест долг» работает, только если ставка близка к инфляции. Банк закладывает будущую инфляцию в ставку заранее — поэтому чуда обычно нет. Считаем реальную ставку.</p>
+
+    <div class="controls">
+      <div class="field">
+        <label>Ставка по кредиту, % годовых</label>
+        <div class="rangewrap"><input type="range" id="rate3" min="1" max="35" step="0.5" value="18"><span class="rangeval" id="rate3V">18%</span></div>
+      </div>
+      <div class="field">
+        <label>Инфляция, % в год</label>
+        <div class="rangewrap"><input type="range" id="infl3" min="0" max="20" step="0.1" value="5.3"><span class="rangeval" id="infl3V">5.3%</span></div>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="bigbox blue">
+        <div class="lbl">Реальная ставка кредита</div>
+        <div class="num" id="realRate">—</div>
+        <div class="hint">((1+ставка)÷(1+инфляция)−1)</div>
+      </div>
+      <div class="bigbox" id="rrBox">
+        <div class="lbl">Что это значит</div>
+        <div class="num" id="rrTag" style="font-size:20px">—</div>
+        <div class="hint" id="rrHint">—</div>
+      </div>
+    </div>
+
+    <div class="verdict" id="v3">—</div>
+
+    <table id="tbl3" style="margin-top:16px"></table>
+    <p class="sub" style="margin-top:8px">Когда «инфляция гасит долг» реально работает — зелёные строки (реальная ставка около нуля или ниже).</p>
+
+    <div class="disclaimer">
+      Реальная ставка — по формуле Фишера. Если она заметно положительная, долг растёт быстрее, чем инфляция его обесценивает: «съедания» долга не происходит, вы платите настоящую цену денег. Отрицательная реальная ставка (льготные программы, всплеск инфляции) — единственный случай, когда занимать буквально выгодно.
+    </div>
+  </section>
+
+  <!-- ПАНЕЛЬ 4 -->
+  <section class="panel card" id="t4">
+    <span class="pill">Наглядно</span>
+    <h2>Как «тает» платёж: один и тот же рубль в разные годы</h2>
+    <p class="sub">Платёж фиксирован. Но по покупательной способности последний платёж стоит намного меньше первого. Вот сколько «сегодняшних рублей» вы отдаёте каждый год.</p>
+
+    <div class="controls">
+      <div class="field">
+        <label>Ежемесячный платёж, ₽</label>
+        <input type="number" id="pay4" value="80000" min="0" step="1000">
+      </div>
+      <div class="field">
+        <label>Срок, лет</label>
+        <div class="rangewrap"><input type="range" id="term4" min="1" max="30" step="1" value="20"><span class="rangeval" id="term4V">20</span></div>
+      </div>
+      <div class="field">
+        <label>Инфляция, % в год</label>
+        <input type="number" id="infl4" value="5.3" min="0" step="0.1">
+      </div>
+    </div>
+
+    <canvas id="chart4" width="920" height="380"></canvas>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--red)"></i>Платёж в рублях (номинал, не меняется)</span>
+      <span><i class="dot" style="background:var(--green)"></i>Тот же платёж в сегодняшних деньгах</span>
+    </div>
+
+    <div class="verdict" id="v4">—</div>
+
+    <div class="disclaimer">
+      Красная линия — фактический платёж, он постоянный весь срок. Зелёная — сколько этот платёж стоит «в товарах сегодня». Разрыв между ними и есть выгода заёмщика от инфляции: последние годы вы гасите долг «подешевевшими» деньгами.
+    </div>
+  </section>
+
+  <!-- ПАНЕЛЬ 5 -->
+  <section class="panel card" id="t5">
+    <span class="pill">Решение</span>
+    <h2>Досрочно гасить или не спешить?</h2>
+    <p class="sub">Тот же принцип наоборот: досрочное погашение выгодно, когда ставка «настоящая» (высокая относительно инфляции). Если реальная ставка около нуля — гасить наперёд смысла мало, деньги лучше работают в другом месте.</p>
+
+    <div class="controls">
+      <div class="field">
+        <label>Ставка по кредиту, % годовых</label>
+        <input type="number" id="rate5" value="18" min="1" step="0.5">
+      </div>
+      <div class="field">
+        <label>Инфляция, % в год</label>
+        <input type="number" id="infl5" value="5.3" min="0" step="0.1">
+      </div>
+      <div class="field">
+        <label>Доходность вложений, % годовых</label>
+        <input type="number" id="inv5" value="15" min="0" step="0.5">
+      </div>
+    </div>
+
+    <div class="verdict" id="v5">—</div>
+
+    <div class="opts" style="margin-top:16px">
+      <div class="opt">
+        <div class="opt-h"><span class="opt-num">1</span><b>Гасить досрочно</b></div>
+        <ul>
+          <li>Ставка кредита <b>выше</b> доходности ваших вложений.</li>
+          <li>Реальная ставка заметно положительная — долг «настоящий».</li>
+          <li>Каждый досрочный рубль экономит проценты гарантированно, без риска.</li>
+          <li>Сначала гасите самое дорогое: наличные, карты, потом ипотеку.</li>
+        </ul>
+        <div class="opt-best">Правило: досрочное погашение = безрисковая «доходность», равная ставке кредита.</div>
+      </div>
+      <div class="opt">
+        <div class="opt-h"><span class="opt-num">2</span><b>Не спешить, копить</b></div>
+        <ul>
+          <li>Ставка низкая/льготная, реальная ставка около нуля или ниже.</li>
+          <li>Вложения приносят <b>больше</b>, чем стоит кредит.</li>
+          <li>Инфляция сама обесценивает фиксированный платёж.</li>
+          <li>Важнее иметь подушку безопасности, чем досрочно гасить дешёвый долг.</li>
+        </ul>
+        <div class="opt-best">Правило: не гасите наперёд долг, который дешевле, чем ваши деньги зарабатывают.</div>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      Сравнение ставки кредита и доходности вложений — упрощённое (без налогов и риска вложений). Вложения не гарантируют доходность и могут уходить в минус; кредит — обязателен к оплате. Это не индивидуальная инвестиционная рекомендация.
+    </div>
+  </section>
+
+  <!-- ПАНЕЛЬ 6 -->
+  <section class="panel card" id="t6">
+    <span class="pill">Инструменты</span>
+    <h2>Как это применить с продуктами Альфа-Банка</h2>
+    <p class="sub">Вывод из всех расчётов: длинный срок снижает нагрузку и обесценивается инфляцией, но переплата в рублях выше. Управлять этим помогают конкретные продукты.</p>
+
+    <div class="opts">
+      <div class="opt">
+        <div class="opt-h"><span class="opt-num">1</span><b>Ипотека</b><span class="opt-tag">длинный срок, фиксированная ставка</span></div>
+        <ul>
+          <li>Длинный срок = меньший платёж и сильнее «эффект инфляции».</li>
+          <li>Льготные программы (семейная и др.) — тот самый случай низкой реальной ставки.</li>
+          <li>Фиксированная ставка защищает: платёж не вырастет, а доход — да.</li>
+        </ul>
+        <div class="opt-best">Кому: покупка жилья на 15–30 лет с расчётом на рост дохода.</div>
+      </div>
+
+      <div class="opt">
+        <div class="opt-h"><span class="opt-num">2</span><b>Рефинансирование</b><span class="opt-tag">снизить ставку</span></div>
+        <ul>
+          <li>Когда ключевая ставка падает — старый дорогой кредит можно переоформить дешевле.</li>
+          <li>Снижает реальную ставку → усиливает эффект «инфляция гасит долг».</li>
+          <li>Можно сократить срок при том же платеже — меньше переплата.</li>
+        </ul>
+        <div class="opt-best">Кому: брал под высокий процент, ставки в экономике снизились.</div>
+      </div>
+
+      <div class="opt">
+        <div class="opt-h"><span class="opt-num">3</span><b>Кредитная карта</b><span class="opt-tag">грейс-период</span></div>
+        <ul>
+          <li>Беспроцентный период — «бесплатный» короткий кредит, если гасить в срок.</li>
+          <li>Но после грейса ставка высокая — это самый «настоящий» долг.</li>
+          <li>Не для длинных целей: тезис про инфляцию тут не работает.</li>
+        </ul>
+        <div class="opt-best">Кому: короткие разрывы в деньгах, полное погашение в грейс.</div>
+      </div>
+    </div>
+
+    <div class="verdict g">
+      <b>Короткий вывод для клиента:</b> длинный срок оправдан, когда ставка близка к инфляции (льготные программы) и вы ждёте рост дохода — тогда инфляция реально «размывает» платёж.
+      При высокой рыночной ставке (наличные, карты) инфляция долг почти не съедает — там выгоднее короткий срок и досрочное погашение.
+    </div>
+
+    <div class="disclaimer">
+      Материал носит образовательный характер, <b>не является рекламой, офертой или индивидуальной рекомендацией</b>. Названия продуктов приведены для примера; актуальные ставки, условия и льготные программы — на официальном сайте и в отделениях банка. Кредит увеличивает долговую нагрузку — оценивайте платёж относительно дохода.
+    </div>
+  </section>
+</main>
+
+<script>
+  const fmt = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
+  const fmtK = n => Math.round(n/1000).toLocaleString('ru-RU') + 'к';
+  const pct = n => n.toFixed(1) + '%';
+  const $ = id => document.getElementById(id);
+
+  // аннуитетный платёж
+  function annuity(S, annualRate, months){
+    const i = annualRate/100/12;
+    if(i<=0) return S/months;
+    return S*i/(1-Math.pow(1+i,-months));
+  }
+  // сумма всех платежей в сегодняшних деньгах (дисконт по инфляции помесячно)
+  function realTotal(P, months, inflAnnual){
+    const f = Math.pow(1+inflAnnual/100, 1/12);
+    if(inflAnnual<=0) return P*months;
+    let npv=0;
+    for(let k=1;k<=months;k++) npv += P/Math.pow(f,k);
+    return npv;
+  }
+
+  // ---- табы ----
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.onclick=()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      $(t.dataset.tab).classList.add('active');
+      if(t.dataset.tab==='t2') calc2();
+      if(t.dataset.tab==='t3') calc3();
+      if(t.dataset.tab==='t4') calc4();
+      if(t.dataset.tab==='t5') calc5();
+    };
+  });
+
+  // ---- панель 1 ----
+  const P1 = ['sum','rate','term','infl','grow','inc'];
+  function syncRanges1(){
+    $('rateV').textContent=(+$('rate').value).toFixed(1)+'%';
+    $('termV').textContent=$('term').value;
+    $('inflV').textContent=(+$('infl').value).toFixed(1)+'%';
+    $('growV').textContent=(+$('grow').value).toFixed(1)+'%';
+  }
+  function calc1(){
+    syncRanges1();
+    const S=+$('sum').value||0, r=+$('rate').value||0, Y=+$('term').value||1,
+          inf=+$('infl').value||0, g=+$('grow').value||0, inc=+$('inc').value||0;
+    const n=Y*12;
+    const P=annuity(S,r,n);
+    const totNom=P*n, overNom=totNom-S;
+    const totReal=realTotal(P,n,inf), overReal=totReal-S;
+    $('pay').textContent=fmt(P);
+    $('overNom').textContent=fmt(overNom);
+    $('totNom').textContent='всего выплатите '+fmt(totNom);
+    $('overReal').textContent=fmt(Math.max(overReal,0));
+    const saved=overNom-overReal;
+    $('realShare').textContent='инфляция «списала» ≈ '+fmt(saved);
+    // доли дохода
+    const s0 = inc>0 ? P/inc*100 : 0;
+    const incN = inc*Math.pow(1+g/100, Y-1);
+    const sN = incN>0 ? P/incN*100 : 0;
+    $('payShare').textContent = inc>0 ? s0.toFixed(0)+'% дохода сейчас' : 'укажите доход';
+    $('share0').textContent = inc>0 ? s0.toFixed(0)+'%' : '—';
+    $('shareN').textContent = inc>0 ? sN.toFixed(0)+'%' : '—';
+    // вердикт — адаптивный и честный
+    const realR = ((1+r/100)/(1+inf/100)-1)*100;
+    const savedPct = overNom>0 ? saved/overNom*100 : 0;
+    let v;
+    if(realR<=1){
+      v = `<b>Это тот самый случай.</b> Реальная ставка ≈ <b>${realR.toFixed(1)}%</b> — кредит почти не дороже инфляции. `+
+          `Из переплаты ${fmt(overNom)} инфляция «съедает» около <b>${fmt(saved)}</b> (${savedPct.toFixed(0)}%). `+
+          `Платёж падает с ${s0.toFixed(0)}% до ${sN.toFixed(0)}% дохода — брать вдолгую действительно выгодно.`;
+      $('v1').className='verdict g';
+    } else if(realR<7){
+      v = `Реальная ставка ≈ <b>${realR.toFixed(1)}%</b>. Инфляция помогает частично: из переплаты ${fmt(overNom)} она обесценивает около <b>${fmt(saved)}</b> (${savedPct.toFixed(0)}%). `+
+          `Платёж по нагрузке легчает с ${s0.toFixed(0)}% до ${sN.toFixed(0)}% дохода. Длинный срок разумен, но переплата в рублях всё равно большая.`;
+      $('v1').className='verdict';
+    } else {
+      v = `<b>Осторожно с тезисом.</b> Реальная ставка ≈ <b>${realR.toFixed(1)}%</b> — кредит намного дороже инфляции. `+
+          `Она «списывает» лишь ${fmt(saved)} из ${fmt(overNom)} переплаты (${savedPct.toFixed(0)}%). `+
+          `Здесь «инфляция сама всё погасит» не работает: чем длиннее срок, тем больше вы реально отдаёте. Короче срок или досрочное погашение — выгоднее.`;
+      $('v1').className='verdict';
+    }
+    $('v1').innerHTML=v;
+  }
+  P1.forEach(id=>$(id).addEventListener('input',calc1));
+
+  // пресеты
+  const PRESETS = {
+    lg:  {rate:6,  term:25, sum:6000000, label:'льготная ипотека'},
+    mk:  {rate:18, term:20, sum:5000000, label:'рыночная ипотека'},
+    nal: {rate:25, term:5,  sum:1000000, label:'кредит наличными'},
+    avto:{rate:15, term:5,  sum:2000000, label:'автокредит'},
+  };
+  document.querySelectorAll('.preset').forEach(b=>{
+    b.onclick=()=>{
+      const p=PRESETS[b.dataset.p]; if(!p) return;
+      $('rate').value=p.rate; $('term').value=p.term; $('sum').value=p.sum;
+      calc1();
+    };
+  });
+
+  // ---- панель 2 ----
+  const TERMS=[5,10,15,20,25,30];
+  function calc2(){
+    const S=+$('sum2').value||0, r=+$('rate2').value||0, inf=+$('infl2').value||0;
+    const rows=TERMS.map(Y=>{
+      const n=Y*12, P=annuity(S,r,n);
+      const overNom=P*n-S;
+      const overReal=realTotal(P,n,inf)-S;
+      return {Y,P,overNom,overReal};
+    });
+    // таблица
+    const t=$('tbl2');
+    t.innerHTML=`<tr><th>Срок</th><th>Платёж/мес</th><th>Переплата, номинал</th><th>Переплата «сегодня»</th><th>Инфляция списала</th></tr>`+
+      rows.map(x=>`<tr><td>${x.Y} лет</td><td>${fmt(x.P)}</td><td>${fmt(x.overNom)}</td><td>${fmt(Math.max(x.overReal,0))}</td><td style="color:var(--green)">${fmt(x.overNom-x.overReal)}</td></tr>`).join('');
+    drawChart2(rows);
+    // вердикт
+    const short=rows[0], long=rows[rows.length-1];
+    const extraReal = long.overReal-short.overReal;
+    const gift = long.overNom-long.overReal;
+    $('v2').innerHTML=`С ростом срока с ${short.Y} до ${long.Y} лет платёж падает с <b>${fmt(short.P)}</b> до <b>${fmt(long.P)}</b> — нагрузка легче. `+
+      `Инфляция обесценивает по ${long.Y}-летнему кредиту около <b>${fmt(gift)}</b> переплаты. `+
+      `Но в сегодняшних деньгах вы всё равно переплатите на <b>${fmt(extraReal)}</b> больше, чем за ${short.Y} лет. `+
+      `<b>Длинный срок — это удобство платежа, а не бесплатный кредит.</b>`;
+    $('v2').className = 'verdict';
+  }
+  ['sum2','rate2','infl2'].forEach(id=>$(id).addEventListener('input',calc2));
+
+  function drawChart2(rows){
+    const cv=$('chart2'), ctx=cv.getContext('2d');
+    const W=cv.width,H=cv.height,pad={l:64,r:18,t:18,b:40};
+    ctx.clearRect(0,0,W,H);
+    const N=rows.length-1;
+    const max=Math.max(...rows.map(x=>x.overNom))*1.1||1;
+    const x=i=>pad.l+(W-pad.l-pad.r)*(i/N);
+    const y=v=>H-pad.b-(H-pad.t-pad.b)*(v/max);
+    ctx.font='12px sans-serif';ctx.strokeStyle='#eee';ctx.fillStyle='#999';ctx.lineWidth=1;
+    ctx.textBaseline='middle';ctx.textAlign='right';
+    for(let g=0;g<=4;g++){const v=max*g/4,yy=y(v);ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(W-pad.r,yy);ctx.stroke();ctx.fillText(fmtK(v),pad.l-6,yy);}
+    ctx.textAlign='center';ctx.textBaseline='top';
+    rows.forEach((p,i)=>{ctx.fillStyle='#999';ctx.fillText(p.Y+' лет',x(i),H-pad.b+8);});
+    const red=cssv('--red'), green=cssv('--green');
+    function line(field,color){
+      ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();
+      rows.forEach((p,i)=>{const v=Math.max(p[field],0);i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v));});ctx.stroke();
+      rows.forEach((p,i)=>{const v=Math.max(p[field],0);ctx.fillStyle=color;ctx.beginPath();ctx.arc(x(i),y(v),4,0,7);ctx.fill();});
+    }
+    line('overNom',red);line('overReal',green);
+  }
+
+  // ---- панель 3 ----
+  function calc3(){
+    const r=+$('rate3').value||0, inf=+$('infl3').value||0;
+    $('rate3V').textContent=r.toFixed(1)+'%';
+    $('infl3V').textContent=inf.toFixed(1)+'%';
+    const rr=((1+r/100)/(1+inf/100)-1)*100;
+    $('realRate').textContent=rr.toFixed(1)+'%';
+    const box=$('rrBox');
+    box.className='bigbox';
+    let tag,hint,v;
+    if(rr<=0){
+      box.classList.add('good');tag='Инфляция гасит долг';
+      hint='долг дешевеет быстрее, чем растут проценты';
+      v=`Реальная ставка <b>отрицательная</b> (${rr.toFixed(1)}%). Это редкий и лучший для заёмщика случай: занимать буквально выгодно, деньги дешевеют быстрее долга. Так бывает на льготных программах или при всплеске инфляции.`;
+      $('v3').className='verdict g';
+    } else if(rr<3){
+      box.classList.add('good');tag='Почти бесплатно';
+      hint='кредит едва дороже инфляции';
+      v=`Реальная ставка ≈ <b>${rr.toFixed(1)}%</b> — очень низкая. Инфляция обесценивает почти весь долг, тезис «инфляция съедает кредит» здесь работает. Длинный срок оправдан.`;
+      $('v3').className='verdict g';
+    } else if(rr<8){
+      box.classList.add('gold');tag='Частично помогает';
+      hint='инфляция снижает нагрузку, но не всю';
+      v=`Реальная ставка ≈ <b>${rr.toFixed(1)}%</b>. Инфляция помогает, но кредит всё же дороже её. «Съедания» долга наполовину — да, «бесплатно» — нет.`;
+      $('v3').className='verdict';
+    } else {
+      box.classList.add('bad');tag='Долг настоящий';
+      hint='проценты сильно обгоняют инфляцию';
+      v=`Реальная ставка ≈ <b>${rr.toFixed(1)}%</b> — высокая. Инфляция почти не помогает: вы платите настоящую цену денег. Тезис «инфляция всё погасит» здесь <b>вводит в заблуждение</b> — короче срок и досрочное погашение выгоднее.`;
+      $('v3').className='verdict';
+    }
+    $('rrTag').textContent=tag;$('rrHint').textContent=hint;$('v3').innerHTML=v;
+    // таблица примеров
+    const examples=[[6,7],[8,6],[12,7],[18,5.3],[25,5.3],[30,6]];
+    $('tbl3').innerHTML=`<tr><th>Ставка кредита</th><th>Инфляция</th><th>Реальная ставка</th><th>Вывод</th></tr>`+
+      examples.map(([a,b])=>{
+        const x=((1+a/100)/(1+b/100)-1)*100;
+        const good=x<3;
+        return `<tr class="${good?'best':''}"><td>${a}%</td><td>${b}%</td><td>${x.toFixed(1)}%</td><td style="text-align:left">${x<=0?'инфляция гасит долг':x<3?'почти бесплатно':x<8?'частично':'долг настоящий'}</td></tr>`;
+      }).join('');
+  }
+  ['rate3','infl3'].forEach(id=>$(id).addEventListener('input',calc3));
+
+  // ---- панель 4 ----
+  function calc4(){
+    const P=+$('pay4').value||0, Y=+$('term4').value||1, inf=+$('infl4').value||0;
+    $('term4V').textContent=Y;
+    drawChart4(P,Y,inf);
+    const lastReal=P/Math.pow(1+inf/100,Y-1);
+    const dropPct=(1-lastReal/P)*100;
+    $('v4').innerHTML=`Первый платёж и последний — одинаковые <b>${fmt(P)}</b> на бумаге. Но по покупательной способности последний платёж (через ${Y} лет) стоит лишь <b>${fmt(lastReal)}</b> — на <b>${dropPct.toFixed(0)}% дешевле</b>. `+
+      `Именно поэтому длинный фиксированный кредит комфортнее к концу срока: гасишь «подешевевшими» деньгами.`;
+    $('v4').className='verdict g';
+  }
+  ['pay4','term4','infl4'].forEach(id=>$(id).addEventListener('input',calc4));
+
+  function drawChart4(P,Y,inf){
+    const cv=$('chart4'), ctx=cv.getContext('2d');
+    const W=cv.width,H=cv.height,pad={l:64,r:18,t:18,b:40};
+    ctx.clearRect(0,0,W,H);
+    const years=[];for(let i=0;i<Y;i++)years.push(i);
+    const real=years.map(i=>P/Math.pow(1+inf/100,i));
+    const N=Math.max(Y-1,1), max=P*1.12;
+    const x=i=>pad.l+(W-pad.l-pad.r)*(i/N);
+    const y=v=>H-pad.b-(H-pad.t-pad.b)*(v/max);
+    ctx.font='12px sans-serif';ctx.strokeStyle='#eee';ctx.fillStyle='#999';ctx.lineWidth=1;
+    ctx.textBaseline='middle';ctx.textAlign='right';
+    for(let g=0;g<=4;g++){const v=max*g/4,yy=y(v);ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(W-pad.r,yy);ctx.stroke();ctx.fillText(fmtK(v),pad.l-6,yy);}
+    ctx.textAlign='center';ctx.textBaseline='top';
+    const step=Y<=12?1:Math.ceil(Y/12);
+    years.forEach((yr,i)=>{if(i%step===0){ctx.fillStyle='#999';ctx.fillText((yr+1),x(i),H-pad.b+8);}});
+    const red=cssv('--red'), green=cssv('--green');
+    // заливка разрыва
+    ctx.beginPath();ctx.moveTo(x(0),y(P));
+    for(let i=0;i<Y;i++)ctx.lineTo(x(i),y(P));
+    for(let i=Y-1;i>=0;i--)ctx.lineTo(x(i),y(real[i]));
+    ctx.closePath();ctx.fillStyle='rgba(31,157,85,.10)';ctx.fill();
+    // номинал
+    ctx.strokeStyle=red;ctx.lineWidth=3;ctx.beginPath();
+    for(let i=0;i<Y;i++){i?ctx.lineTo(x(i),y(P)):ctx.moveTo(x(i),y(P));}ctx.stroke();
+    // реальный
+    ctx.strokeStyle=green;ctx.lineWidth=3;ctx.beginPath();
+    real.forEach((v,i)=>{i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v));});ctx.stroke();
+    real.forEach((v,i)=>{if(i%step===0||i===Y-1){ctx.fillStyle=green;ctx.beginPath();ctx.arc(x(i),y(v),3.5,0,7);ctx.fill();}});
+  }
+
+  // ---- панель 5 ----
+  function calc5(){
+    const r=+$('rate5').value||0, inf=+$('infl5').value||0, inv=+$('inv5').value||0;
+    const rr=((1+r/100)/(1+inf/100)-1)*100;
+    let v;
+    if(r>inv+1){
+      v=`Ставка кредита <b>${r}%</b> выше доходности вложений <b>${inv}%</b>. Досрочное погашение даёт гарантированную «доходность» ${r}% без риска — <b>выгоднее гасить</b>. Реальная ставка кредита ≈ ${rr.toFixed(1)}%.`;
+      $('v5').className='verdict';
+    } else if(r<inv-1){
+      v=`Доходность вложений <b>${inv}%</b> выше ставки кредита <b>${r}%</b>. Дешёвый долг выгоднее <b>не гасить наперёд</b>, а вкладывать разницу — плюс инфляция сама обесценивает платёж (реальная ставка ≈ ${rr.toFixed(1)}%).`;
+      $('v5').className='verdict g';
+    } else {
+      v=`Ставка кредита <b>${r}%</b> и доходность вложений <b>${inv}%</b> примерно равны. Решает риск и подушка: гарантированная экономия от погашения против рисковой доходности. Реальная ставка кредита ≈ ${rr.toFixed(1)}%.`;
+      $('v5').className='verdict';
+    }
+    $('v5').innerHTML=v;
+  }
+  ['rate5','infl5','inv5'].forEach(id=>$(id).addEventListener('input',calc5));
+
+  function cssv(name){return getComputedStyle(document.documentElement).getPropertyValue(name).trim();}
+
+  // init
+  calc1();
+</script>
+</body>
+</html>
